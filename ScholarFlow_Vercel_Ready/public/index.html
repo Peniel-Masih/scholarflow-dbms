@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="azure">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarFlow Azure | Student Scholarship & Financial Assistance DBMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="flex min-h-screen">
+
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-blob blob-1"></div>
+        <div class="ambient-blob blob-2"></div>
+        <div class="ambient-blob blob-3"></div>
+    </div>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <aside id="sidebar" class="theme-sidebar w-[268px] shrink-0 flex flex-col justify-between fixed inset-y-0 left-0 z-40 transition-transform duration-200">
+        <div class="relative z-10">
+            <div class="px-5 py-5 border-b border-sky-300/15">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/30 ring-2 ring-sky-300/30">
+                        <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-base font-extrabold tracking-tight text-white">ScholarFlow</h1>
+                            <span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded-md bg-sky-400/20 text-sky-200 border border-sky-300/30">LIVE</span>
+                        </div>
+                        <p class="text-[11px] text-sky-200/75 font-medium">DBMS Portal • Group 8</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-3.5 pt-4">
+                <button onclick="openSpotlight()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-sky-300/20 bg-white/10 text-xs text-sky-100 hover:bg-white/15 hover:border-sky-300/40 transition">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-sky-300"></i> Quick Search...</span>
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-mono-code rounded bg-blue-950/80 text-sky-200 border border-sky-300/25">Ctrl K</kbd>
+                </button>
+            </div>
+
+            <nav class="p-3.5 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-sky-300/60 px-3 pt-2 pb-1">Analytics & Data</div>
+                <button class="nav-item active w-full text-left" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie w-5 text-sky-300"></i>
+                    <span class="flex-1">Executive Dashboard</span>
+                </button>
+                <button class="nav-item w-full text-left" data-tab="students">
+                    <i class="fa-solid fa-users w-5 text-sky-300"></i>
+                    <span class="flex-1">80-Student Registry</span>
+                    <span id="navStuBadge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-white/15 text-white font-bold">80</span>
+                </button>
+                <button class="nav-item w-full text-left" data-tab="scholarships">
+                    <i class="fa-solid fa-award w-5 text-sky-300"></i>
+                    <span class="flex-1">Scholarship Schemes</span>
+                    <span id="navSchemeBadge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-white/15 text-white font-bold">6</span>
+                </button>
+
+                <div class="text-[10px] font-bold uppercase tracking-widest text-sky-300/60 px-3 pt-3.5 pb-1">Workflows</div>
+                <button class="nav-item w-full text-left" data-tab="eligibility">
+                    <i class="fa-solid fa-wand-magic-sparkles w-5 text-sky-300"></i>
+                    <span class="flex-1">Auto-Eligibility Engine</span>
+                </button>
+                <button class="nav-item w-full text-left" data-tab="applications">
+                    <i class="fa-solid fa-file-signature w-5 text-sky-300"></i>
+                    <span class="flex-1">Applications Pipeline</span>
+                    <span id="navPendingBadge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-extrabold hidden">0</span>
+                </button>
+                <button class="nav-item w-full text-left" data-tab="disbursements">
+                    <i class="fa-solid fa-indian-rupee-sign w-5 text-sky-300"></i>
+                    <span class="flex-1">Disbursement Ledger</span>
+                </button>
+
+                <div class="text-[10px] font-bold uppercase tracking-widest text-sky-300/60 px-3 pt-3.5 pb-1">DBMS Viva Lab</div>
+                <button class="nav-item w-full text-left" data-tab="sqllab">
+                    <i class="fa-solid fa-terminal w-5 text-sky-300"></i>
+                    <span class="flex-1">SQL Lab & ER Schema</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-sky-300/15 space-y-3 relative z-10">
+            <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest text-sky-300/65 mb-1.5 px-1">Color Theme</div>
+                <div class="flex items-center justify-between gap-1 p-1 rounded-xl bg-blue-950/60 border border-sky-300/20">
+                    <button onclick="setTheme('azure')" id="theme-btn-azure" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition">Azure</button>
+                    <button onclick="setTheme('sky')" id="theme-btn-sky" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition">Sky</button>
+                    <button onclick="setTheme('navy')" id="theme-btn-navy" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition">Navy</button>
+                </div>
+            </div>
+            <div id="dbStatusBadge" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-blue-950/60 border border-sky-300/20 text-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <div class="truncate">
+                    <div class="font-semibold text-white">Connecting...</div>
+                    <div class="text-[10px] text-sky-200/75 font-mono-code">SQLite 3 (college.db)</div>
+                </div>
+            </div>
+            <div class="text-[11px] text-sky-200/70 px-1 flex justify-between font-medium">
+                <span>B.Tech CSE-1</span>
+                <span class="text-white font-bold">Group 8 • Roll 57–64</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 ml-[268px] pb-24 min-w-0 relative z-10 transition-all duration-200">
+        <header class="theme-header sticky top-0 z-30 px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <button onclick="toggleSidebar()" class="btn-secondary !px-3 !py-2 shrink-0" title="Toggle Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <h2 id="pageTitle" class="text-lg font-extrabold text-heading tracking-tight truncate">Executive Dashboard</h2>
+                    <p id="pageSubtitle" class="text-xs text-sub truncate">Real-time Relational SQL analytics across 80 B.Tech students & normalized aid tables</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="openSpotlight()" class="hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-xl surface-soft text-xs text-sub hover:border-sky-400 transition">
+                    <i class="fa-solid fa-bolt text-sky-500"></i>
+                    <span>Search Students / Schemes</span>
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-mono-code rounded bg-blue-600/10 text-accent font-bold">Ctrl K</kbd>
+                </button>
+                <button onclick="openApplyModal()" class="btn-primary flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">New Application</span>
+                </button>
+                <button onclick="refreshCurrentTab()" class="btn-secondary flex items-center justify-center !px-3" title="Refresh from SQLite database">
+                    <i id="refreshIcon" class="fa-solid fa-rotate"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6">
+
+            <section id="tab-dashboard" class="tab-view space-y-6">
+                <div class="hero-banner p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 stagger-in" style="animation-delay: 0ms;">
+                    <div class="hero-orb hero-orb-1"></div>
+                    <div class="hero-orb hero-orb-2"></div>
+                    <div class="hero-orb hero-orb-3"></div>
+                    <div class="hero-sheen"></div>
+                    <div class="space-y-2.5 relative z-10">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-sky-200/35 text-white backdrop-blur-md">
+                                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span> Live SQL Engine Connected
+                            </span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-sky-400/20 border border-sky-200/30 text-sky-100">3NF Normalized • 5 Tables</span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/25 text-white">4 Triggers • 2 SQL Views</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Student Scholarship & Financial Assistance Portal</h3>
+                        <p class="text-xs sm:text-sm text-sky-100/90 max-w-2xl leading-relaxed">Automated CGPA & household-income matching across 80 B.Tech students, trigger-protected slot approvals, and ACID-verified scholarship disbursement vouchers.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 relative z-10 shrink-0">
+                        <button onclick="switchTab('eligibility')" class="btn-hero-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i> Run Eligibility Engine
+                        </button>
+                        <button onclick="switchTab('sqllab')" class="btn-hero-glass flex items-center gap-2">
+                            <i class="fa-solid fa-diagram-project text-sky-200"></i> ER Schema & SQL Lab
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+                    <div class="glass-card glass-card-hover kpi-card p-5 stagger-in" style="animation-delay: 70ms;">
+                        <div class="kpi-accent-bar kpi-bar-royal"></div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sub">Student Base</span>
+                            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-900 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/25"><i class="fa-solid fa-user-graduate text-base"></i></span>
+                        </div>
+                        <div id="kpiStudents" class="text-3xl font-extrabold text-heading mt-3 font-mono-code">--</div>
+                        <div class="mt-2.5 flex items-center justify-between text-xs">
+                            <span id="kpiAvgCgpa" class="text-sub font-medium">Avg CGPA: --</span>
+                            <span class="badge badge-info">Sections A–D</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card glass-card-hover kpi-card p-5 stagger-in" style="animation-delay: 140ms;">
+                        <div class="kpi-accent-bar kpi-bar-sky"></div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sub">Eligible Students</span>
+                            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white flex items-center justify-center shadow-md shadow-sky-400/30"><i class="fa-solid fa-check-double text-base"></i></span>
+                        </div>
+                        <div id="kpiEligible" class="text-3xl font-extrabold text-heading mt-3 font-mono-code">--</div>
+                        <div class="mt-2.5 flex items-center justify-between text-xs">
+                            <span id="kpiSchemes" class="text-sub font-medium">Across -- schemes</span>
+                            <span id="kpiEligPct" class="badge badge-cyan">--%</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card glass-card-hover kpi-card p-5 stagger-in" style="animation-delay: 210ms;">
+                        <div class="kpi-accent-bar kpi-bar-azure"></div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sub">Applications</span>
+                            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-500/25"><i class="fa-solid fa-file-signature text-base"></i></span>
+                        </div>
+                        <div id="kpiApps" class="text-3xl font-extrabold text-heading mt-3 font-mono-code">--</div>
+                        <div class="mt-2.5 text-xs text-sub font-medium" id="kpiAppSplit">Pending: -- • Approved: --</div>
+                    </div>
+
+                    <div class="glass-card glass-card-hover kpi-card p-5 stagger-in" style="animation-delay: 280ms;">
+                        <div class="kpi-accent-bar kpi-bar-teal"></div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sub">Funds Disbursed</span>
+                            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/25"><i class="fa-solid fa-wallet text-base"></i></span>
+                        </div>
+                        <div id="kpiDisbursed" class="text-3xl font-extrabold text-accent mt-3 font-mono-code">₹0</div>
+                        <div class="mt-2.5 space-y-1.5">
+                            <div id="kpiSlots" class="text-xs text-sub font-medium">Slot Utilization: --</div>
+                            <div class="progress-track">
+                                <div id="kpiSlotsBar" class="progress-fill bg-gradient-to-r from-blue-700 via-blue-500 to-sky-400" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="glass-card p-5 xl:col-span-2 stagger-in" style="animation-delay: 340ms;">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-extrabold text-heading text-sm">Scheme-Wise Disbursed Aid (₹)</h3>
+                                <p class="text-xs text-sub">Aggregated live via SQL View <span class="font-mono-code text-accent font-semibold">vw_scheme_analytics</span></p>
+                            </div>
+                            <span class="badge badge-info">GROUP BY + SUM</span>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="disbursementChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 stagger-in" style="animation-delay: 400ms;">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-extrabold text-heading text-sm">Application Status Split</h3>
+                                <p class="text-xs text-sub">Live counts from <span class="font-mono-code text-sky-accent font-semibold">applications</span></p>
+                            </div>
+                            <span class="badge badge-cyan">LIVE</span>
+                        </div>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div class="glass-card overflow-hidden stagger-in" style="animation-delay: 460ms;">
+                        <div class="px-5 py-4 border-b border-blue-500/10 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-extrabold text-sm text-heading">Section-Wise Academic & Financial Profile</h3>
+                                <p class="text-[11px] text-sub">Comparing CGPA & household income across B.Tech sections</p>
+                            </div>
+                            <span class="badge badge-cyan">LEFT JOIN + AVG</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Section</th>
+                                        <th>Students</th>
+                                        <th>Avg CGPA</th>
+                                        <th>Avg Income</th>
+                                        <th>Apps</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sectionSummaryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="glass-card overflow-hidden stagger-in" style="animation-delay: 520ms;">
+                        <div class="px-5 py-4 border-b border-blue-500/10 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-extrabold text-sm text-heading">Recent Verified Disbursements</h3>
+                                <p class="text-[11px] text-sub">Latest UTR payouts linked across 4 normalized tables</p>
+                            </div>
+                            <button onclick="switchTab('disbursements')" class="text-xs text-accent hover:text-sky-accent font-bold">View Ledger →</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Scheme</th>
+                                        <th>Amount</th>
+                                        <th>Mode / UTR</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentDisbBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-students" class="tab-view hidden space-y-5">
+                <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3 flex-1">
+                        <div class="relative flex-1 min-w-[220px] max-w-sm">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-faint text-xs"></i>
+                            <input id="stuSearch" type="text" placeholder="Search roll no or student name..." class="input-dark w-full pl-9" oninput="loadStudents()">
+                        </div>
+                        <select id="stuSection" class="input-dark" onchange="loadStudents()">
+                            <option value="">All Sections</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                            <option value="D">Section D</option>
+                        </select>
+                        <select id="stuCategory" class="input-dark" onchange="loadStudents()">
+                            <option value="">All Categories</option>
+                            <option value="General">General</option>
+                            <option value="OBC">OBC</option>
+                            <option value="EWS">EWS</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                        </select>
+                        <span id="stuCountLabel" class="text-xs text-sub font-semibold px-2"></span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="exportStudentsCSV()" class="btn-secondary flex items-center gap-2">
+                            <i class="fa-solid fa-download text-accent"></i> Export CSV
+                        </button>
+                        <button onclick="openStudentModal()" class="btn-primary flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i> Add Student
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card overflow-hidden">
+                    <div class="px-5 py-2.5 border-b border-blue-500/10 surface-soft text-[11px] text-sub flex items-center justify-between">
+                        <span><i class="fa-solid fa-sparkles text-sky-500 mr-1.5"></i>Click any student row to slide open their live Profile & Eligibility Drawer.</span>
+                        <span class="font-mono-code text-accent font-semibold">students ⟕ financial_profiles</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-[60vh]">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll</th>
+                                    <th>Student</th>
+                                    <th>Sec</th>
+                                    <th>CGPA / %</th>
+                                    <th>Annual Income</th>
+                                    <th>Category</th>
+                                    <th>Income Cert</th>
+                                    <th>Bank / IFSC</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-scholarships" class="tab-view hidden space-y-5">
+                <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-xs sm:text-sm text-sub font-medium">Manage scholarship cutoffs, award pools, and capacities. Slot bars sync automatically via SQL Triggers <span class="font-mono-code text-accent font-bold">trg_app_*_approved</span>.</p>
+                    <button onclick="openSchemeModal()" class="btn-primary flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add Scheme
+                    </button>
+                </div>
+                <div id="schemesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </section>
+
+            <section id="tab-eligibility" class="tab-view hidden space-y-5">
+                <div class="glass-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-heading">Real-Time Multi-Table Eligibility Engine</h3>
+                            <p class="text-xs text-sub">Executes live SQL <span class="font-mono-code text-accent font-bold">INNER JOIN</span> across <span class="font-mono-code font-semibold">students</span>, <span class="font-mono-code font-semibold">financial_profiles</span>, and <span class="font-mono-code font-semibold">scholarships</span></p>
+                        </div>
+                        <span id="eligibilityCountBadge" class="badge badge-approved">0 Matches</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <select id="eligScheme" class="input-dark" onchange="loadEligibility()">
+                            <option value="">All Scholarship Schemes</option>
+                        </select>
+                        <input id="eligRoll" type="number" min="1" placeholder="Filter by Roll No (e.g. 61)" class="input-dark" oninput="loadEligibility()">
+                        <select id="eligSection" class="input-dark" onchange="loadEligibility()">
+                            <option value="">All Sections</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                            <option value="D">Section D</option>
+                        </select>
+                        <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl surface-soft text-xs text-heading font-semibold cursor-pointer">
+                            <input id="eligUnapplied" type="checkbox" class="accent-blue-600 w-4 h-4" onchange="loadEligibility()">
+                            <span>Hide Already Applied</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="glass-card overflow-hidden">
+                    <div class="overflow-x-auto max-h-[58vh]">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>CGPA vs Cutoff</th>
+                                    <th>Income vs Cap</th>
+                                    <th>Matched Scholarship</th>
+                                    <th>Award</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eligibilityBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-applications" class="tab-view hidden space-y-5">
+                <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3 flex-1">
+                        <div class="relative min-w-[240px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-faint text-xs"></i>
+                            <input id="appSearch" type="text" placeholder="Search student, roll no, or scheme..." class="input-dark w-full pl-9" oninput="loadApplications()">
+                        </div>
+                        <div class="flex items-center gap-1 filter-pill-group">
+                            <button class="app-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold filter-pill-active" data-status="" onclick="setAppFilter(this, '')">All</button>
+                            <button class="app-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-sub hover:text-heading" data-status="Pending" onclick="setAppFilter(this, 'Pending')">Pending</button>
+                            <button class="app-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-sub hover:text-heading" data-status="Approved" onclick="setAppFilter(this, 'Approved')">Approved</button>
+                            <button class="app-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-sub hover:text-heading" data-status="Rejected" onclick="setAppFilter(this, 'Rejected')">Rejected</button>
+                        </div>
+                    </div>
+                    <button onclick="openApplyModal()" class="btn-primary flex items-center gap-2">
+                        <i class="fa-solid fa-file-circle-plus"></i> Submit Application
+                    </button>
+                </div>
+
+                <div class="glass-card overflow-hidden">
+                    <div class="overflow-x-auto max-h-[60vh]">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student</th>
+                                    <th>Scholarship Scheme</th>
+                                    <th>CGPA / Income</th>
+                                    <th>Applied Date</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Committee Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-disbursements" class="tab-view hidden space-y-6">
+                <div class="glass-card overflow-hidden">
+                    <div class="px-5 py-4 border-b border-blue-500/10 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-heading">Approved Applications Awaiting Fund Release</h3>
+                            <p class="text-xs text-sub">Executes SQL ACID Transaction (<span class="font-mono-code text-accent font-bold">BEGIN IMMEDIATE ... INSERT ... COMMIT</span>)</p>
+                        </div>
+                        <span id="pendingPayoutCount" class="badge badge-pending">0 Pending</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>App ID</th>
+                                    <th>Student</th>
+                                    <th>Scheme</th>
+                                    <th>Bank Account / IFSC</th>
+                                    <th>Payable Amount</th>
+                                    <th class="text-right">Disburse</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingPayoutsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="glass-card overflow-hidden">
+                    <div class="px-5 py-4 border-b border-blue-500/10 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-heading">Completed Disbursement Ledger</h3>
+                            <p class="text-xs text-sub">Immutable payout audit trail • Click <strong class="text-accent">Receipt</strong> to open a printable voucher</p>
+                        </div>
+                        <button onclick="exportDisbursementsCSV()" class="btn-secondary text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-file-csv text-accent"></i> Export Ledger CSV
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto max-h-[46vh]">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>UTR Reference</th>
+                                    <th>Student</th>
+                                    <th>Scholarship</th>
+                                    <th>Bank / IFSC</th>
+                                    <th>Mode</th>
+                                    <th>Date</th>
+                                    <th class="text-right">Amount & Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="disbLedgerBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-sqllab" class="tab-view hidden space-y-5">
+                <div class="glass-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-heading flex items-center gap-2"><i class="fa-solid fa-diagram-project text-accent"></i> Interactive 3NF Relational Schema Explorer</h3>
+                            <p class="text-xs text-sub">Click any table card below to inspect its live rows directly in the SQL console</p>
+                        </div>
+                        <span class="badge badge-approved">1NF ✓ • 2NF ✓ • 3NF ✓</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3">
+                        <div onclick="inspectTable('students')" class="er-node p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono-code text-xs font-extrabold text-accent">students</span>
+                                <span class="badge badge-info !text-[10px] !py-0.5 !px-2">Base (80)</span>
+                            </div>
+                            <ul class="space-y-1 text-[11px] font-mono-code text-sub">
+                                <li><span class="text-amber-600 font-extrabold">PK</span> roll_no</li>
+                                <li>student_name</li>
+                                <li>section, cgpa, %</li>
+                            </ul>
+                        </div>
+                        <div onclick="inspectTable('financial_profiles')" class="er-node p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono-code text-xs font-extrabold text-sky-600">financial_profiles</span>
+                                <span class="badge badge-cyan !text-[10px] !py-0.5 !px-2">1 : 1</span>
+                            </div>
+                            <ul class="space-y-1 text-[11px] font-mono-code text-sub">
+                                <li><span class="text-amber-600 font-extrabold">PK</span> profile_id</li>
+                                <li><span class="text-emerald-600 font-extrabold">FK/UQ</span> roll_no</li>
+                                <li>income, cat, bank</li>
+                            </ul>
+                        </div>
+                        <div onclick="inspectTable('scholarships')" class="er-node p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono-code text-xs font-extrabold text-blue-700">scholarships</span>
+                                <span class="badge badge-info !text-[10px] !py-0.5 !px-2">Master</span>
+                            </div>
+                            <ul class="space-y-1 text-[11px] font-mono-code text-sub">
+                                <li><span class="text-amber-600 font-extrabold">PK</span> scholarship_id</li>
+                                <li>scheme_name, amt</li>
+                                <li>min_cgpa, slots</li>
+                            </ul>
+                        </div>
+                        <div onclick="inspectTable('applications')" class="er-node p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono-code text-xs font-extrabold text-indigo-700">applications</span>
+                                <span class="badge badge-cyan !text-[10px] !py-0.5 !px-2">M : N</span>
+                            </div>
+                            <ul class="space-y-1 text-[11px] font-mono-code text-sub">
+                                <li><span class="text-amber-600 font-extrabold">PK</span> application_id</li>
+                                <li><span class="text-emerald-600 font-extrabold">FK</span> roll_no, sch_id</li>
+                                <li>status, date</li>
+                            </ul>
+                        </div>
+                        <div onclick="inspectTable('disbursements')" class="er-node p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono-code text-xs font-extrabold text-emerald-700">disbursements</span>
+                                <span class="badge badge-approved !text-[10px] !py-0.5 !px-2">1 : 1</span>
+                            </div>
+                            <ul class="space-y-1 text-[11px] font-mono-code text-sub">
+                                <li><span class="text-amber-600 font-extrabold">PK</span> disbursement_id</li>
+                                <li><span class="text-emerald-600 font-extrabold">FK/UQ</span> app_id</li>
+                                <li>amount, utr, mode</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-heading">DBMS Viva SQL Showcase & Live SQL Console</h3>
+                            <p class="text-xs text-sub">One-click live queries for DDL Constraints, Multi-Table Joins, Aggregates, Subqueries, Window Functions & Triggers</p>
+                        </div>
+                        <span class="badge badge-info">SQLite 3 Live Engine</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="runPreset('keys')" class="btn-secondary text-xs">1. PK / FK Relations</button>
+                        <button onclick="runPreset('join')" class="btn-secondary text-xs">2. 4-Table INNER JOIN</button>
+                        <button onclick="runPreset('aggregate')" class="btn-secondary text-xs">3. GROUP BY + HAVING + SUM</button>
+                        <button onclick="runPreset('subquery')" class="btn-secondary text-xs">4. Nested Subquery</button>
+                        <button onclick="runPreset('section_rank')" class="btn-secondary text-xs">5. Window Function (DENSE_RANK)</button>
+                        <button onclick="runPreset('category_aid')" class="btn-secondary text-xs">6. Category Aid Analytics</button>
+                        <button onclick="runPreset('triggers')" class="btn-secondary text-xs">7. Active Triggers & Views</button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <textarea id="sqlEditor" rows="4" class="input-dark w-full font-mono-code text-xs leading-relaxed" placeholder="Write any SQL SELECT query against students, financial_profiles, scholarships, applications, disbursements...">SELECT s.roll_no, s.student_name, s.section, s.cgpa, fp.annual_family_income, fp.category
+FROM students s
+INNER JOIN financial_profiles fp ON s.roll_no = fp.roll_no
+WHERE s.cgpa >= 9.0
+ORDER BY s.cgpa DESC;</textarea>
+                        <div class="flex items-center justify-between">
+                            <span id="sqlLabStatus" class="text-xs text-sub font-medium">Ready to execute against college.db SQL engine</span>
+                            <div class="flex gap-2">
+                                <button onclick="copyEditorSql()" class="btn-secondary text-xs flex items-center gap-1.5"><i class="fa-regular fa-copy"></i> Copy SQL</button>
+                                <button onclick="runCustomSql()" class="btn-primary flex items-center gap-2"><i class="fa-solid fa-play"></i> Execute SQL</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-blue-500/10 flex items-center justify-between">
+                        <h4 id="sqlResultTitle" class="text-sm font-extrabold text-heading">Query Output</h4>
+                        <span id="sqlResultMeta" class="text-xs font-mono-code text-emerald-600 font-bold"></span>
+                    </div>
+                    <div id="sqlResultWrap" class="overflow-x-auto max-h-[45vh]">
+                        <div class="p-8 text-center text-sub text-sm">Click any table card above, pick a viva preset, or click Execute SQL to inspect live SQL query output.</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="sqlDrawer" class="sql-drawer" style="height: 48px;">
+        <div onclick="toggleSqlDrawer()" class="h-[48px] px-5 flex items-center justify-between cursor-pointer hover:bg-white/5 select-none">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/45 text-sky-300 text-[11px] font-bold font-mono-code shrink-0 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE SQL
+                </span>
+                <span id="latestSqlPreview" class="font-mono-code text-xs text-sky-100 truncate">Waiting for database query...</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 ml-4">
+                <span id="sqlLogCountBadge" class="hidden sm:inline text-[10px] font-mono-code px-2 py-0.5 rounded bg-blue-900/70 text-sky-200 border border-sky-400/25">0 queries</span>
+                <span id="latestSqlTime" class="text-[11px] font-mono-code text-emerald-300 font-semibold"></span>
+                <i id="sqlDrawerChevron" class="fa-solid fa-chevron-up text-sky-300 text-xs"></i>
+            </div>
+        </div>
+        <div id="sqlHistoryList" class="h-[242px] overflow-y-auto px-5 pb-4 pt-2 space-y-2 border-t border-sky-400/20"></div>
+    </div>
+
+    <div id="profileDrawerContainer" class="profile-drawer-backdrop hidden"></div>
+    <div id="spotlightContainer" class="modal-backdrop hidden"></div>
+    <div id="modalContainer" class="modal-backdrop hidden"></div>
+    <div id="toastContainer" class="fixed top-5 right-5 z-[80] space-y-2.5 max-w-md"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
